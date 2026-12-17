@@ -19,6 +19,7 @@ antena → Raspberry Pi (readsb + tar1090) → Cloudflare Tunnel + Access → Wo
 La página ya no habla con la Pi: lee la API pública del portfolio, que está en el mismo dominio.
 
 - **`/api/aircraft.json`**: el `aircraft.json` de tar1090 con la misma forma y los mismos nombres de campo. El Worker deja pasar solo una lista cerrada de campos y quita los que delatan dónde está la antena (`r_dst`, `r_dir`, `rr_lat`, `rr_lon`). Si la Pi tiene la base de datos de aviones, trae también matrícula (`r`), tipo ICAO (`t`), modelo (`desc`) y operador (`ownOp`).
+- **`/api/hexdb/...`**: las rutas de [HexDB](https://hexdb.io) que usan las fichas (`aircraft`, `route/icao`, `airport/icao`), pedidas desde el Worker porque HexDB no manda la cabecera CORS y el navegador no puede leerlo directamente. Se cachean un día.
 - **`/api/receiver.json`**: `{lat, lon, refresh}` con el **centro aproximado** del radar (a ~1 km), no la posición de la antena.
 
 El Worker cachea 5 s, así que la página lee cada 5 s, y nunca más rápido: no traería datos nuevos y gastaría cuota (plan gratuito de Cloudflare, compartida con la portada). Con la pestaña oculta no lee.
