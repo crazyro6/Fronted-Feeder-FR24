@@ -2,11 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import AvionCard from "./AvionCard";
 import AvionModal from "./AvionModal";
 import Mapa3D from "./Mapa3D";
-import { normalizar, tienePos, distanciaKm, fmt } from "./datos";
+import { BASE, normalizar, tienePos, distanciaKm, fmt } from "./datos";
 
-// API pública del portfolio (mismo dominio en roypara.com/radar/; en dev la pasa el proxy de Vite).
 // receiver.json da solo el centro APROXIMADO del radar: no pongas aquí nunca la posición de la antena.
-const BASE = import.meta.env.VITE_RADAR_URL ?? "/api";
 const URL_AVIONES = `${BASE}/aircraft.json`;
 const URL_RECEPTOR = `${BASE}/receiver.json`;
 const REFRESCO_MS = 5000; // el Worker cachea 5 s: leer más rápido no trae nada nuevo y gasta cuota

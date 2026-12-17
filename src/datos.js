@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 
+// API pública del portfolio (mismo dominio en roypara.com/radar/; en dev la pasa el proxy de Vite).
+export const BASE = import.meta.env.VITE_RADAR_URL ?? "/api";
+
 const FT_M = 0.3048;
 const KT_KMH = 1.852;
 
@@ -173,17 +176,21 @@ async function getJson(url) {
   }
 }
 
+// HexDB no manda Access-Control-Allow-Origin, así que se pide a través del Worker
+// del portfolio (/api/hexdb/...), que además lo cachea un día.
+const HEXDB = `${BASE}/hexdb`;
+
 async function cargarInfo({ hex, vuelo, matricula, tipoIcao, modelo, propietario }) {
   const [avion, ruta, fotos] = await Promise.all([
-    getJson(`https://hexdb.io/api/v1/aircraft/${hex.toUpperCase()}`),
-    vuelo ? getJson(`https://hexdb.io/api/v1/route/icao/${vuelo}`) : null,
+    getJson(`${HEXDB}/aircraft/${hex.toUpperCase()}`),
+    vuelo ? getJson(`${HEXDB}/route/icao/${encodeURIComponent(vuelo)}`) : null,
     getJson(`https://api.planespotters.net/pub/photos/hex/${hex}`),
   ]);
 
   const [codOrigen, codDestino] = ruta?.route?.split("-") ?? [];
   const [origen, destino] = await Promise.all(
     [codOrigen, codDestino].map((c) =>
-      c ? getJson(`https://hexdb.io/api/v1/airport/icao/${c}`).then((x) => x ?? { icao: c }) : null,
+      c ? getJson(`${HEXDB}/airport/icao/${c}`).then((x) => x ?? { icao: c }) : null,
     ),
   );
 
